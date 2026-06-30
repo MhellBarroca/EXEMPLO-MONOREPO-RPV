@@ -26,15 +26,30 @@ app.get('/perfil', verifyJWT, (req: AuthRequest, res: Response) => {
     res.status(200).json({ message: `Seja bem vindo! Seu id é ${req.userId}` })
 })
 
-app.get('/users', (req, res) => {
+app.get('/users', verifyJWT, async (req: AuthRequest, res: Response) => {
+    const { q, limit } = req.query
+    console.log('query params', req.query)
     // return res.status(400).json({ message: "Não habilitado!" })
+    const query = await db
+    .select('id', 'name', 'email')
+    .from('users')
+    .whereLike('name', `%${q}%`)
+    .limit(parseInt(limit as string) || 10)
+    console.log('Retorno da query', query)
+
+     const usuarios = query.map(user => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        idAjustado: user.id + 10
+    }))
+
     res.status(200).json({
         data: {
             infos: {
-                users: [
-                    { name: "Daniel", age: 35 },
-                    { name: "Joel", age: 45 }
-                ]
+                users: query
+                    
+                
             }
         }
     })
@@ -71,3 +86,4 @@ app.post('/user/register', async (req, res) => {
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}`)
 })
+
