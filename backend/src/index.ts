@@ -37,12 +37,16 @@ app.get('/users', verifyJWT, async (req: AuthRequest, res: Response) => {
     .limit(parseInt(limit as string) || 10)
     console.log('Retorno da query', query)
 
-     const usuarios = query.map(user => ({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        idAjustado: user.id + 10
-    }))
+    const usuarios = query.map(user => ({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    idAjustado: user.id + 10
+}))
+
+console.log('usuarios', usuarios)
+
+    
 
     res.status(200).json({
         data: {
